@@ -46,7 +46,8 @@
     "urbackup-server-api": "^0.92.2",
     "winston": "^3.19.0",
     "ws": "^8.23.0",
-    "xml-js": "^1.6.11"
+    "xml-js": "^1.6.11",
+    "amule-ec-node": "github:got3nks/amule-ec-node#cf6ca28056834bd30efbf09bf86ad5235e529b5a"
   },
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.11",

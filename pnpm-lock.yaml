@@ -14,6 +14,9 @@ importers:
       '@kubernetes/client-node':
         specifier: ^2.0.2
         version: 2.0.2(supports-color@7.2.0)
+      amule-ec-node:
+        specifier: github:got3nks/amule-ec-node#cf6ca28056834bd30efbf09bf86ad5235e529b5a
+        version: https://codeload.github.com/got3nks/amule-ec-node/tar.gz/cf6ca28056834bd30efbf09bf86ad5235e529b5a
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
@@ -1323,6 +1326,10 @@ packages:
 
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
+
+  amule-ec-node@https://codeload.github.com/got3nks/amule-ec-node/tar.gz/cf6ca28056834bd30efbf09bf86ad5235e529b5a:
+    resolution: {gitHosted: true, integrity: sha512-RveOAXg8Ogr/fDqC6DZYmYTBXKZaXw/qfRq5RYfnnxahmco0PynDDNb9mrP/OlmXtYQg1DGGKFnO25PqO3ZV/A==, tarball: https://codeload.github.com/got3nks/amule-ec-node/tar.gz/cf6ca28056834bd30efbf09bf86ad5235e529b5a}
+    version: 3.0.0
 
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
@@ -4921,6 +4928,8 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
+
+  amule-ec-node@https://codeload.github.com/got3nks/amule-ec-node/tar.gz/cf6ca28056834bd30efbf09bf86ad5235e529b5a: {}
 
   ansi-regex@5.0.1: {}
 
