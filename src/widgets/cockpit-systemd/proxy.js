@@ -15,8 +15,9 @@ import widgets from "widgets/widgets";
 const proxyName = "cockpitSystemdProxyHandler";
 const logger = createLogger(proxyName);
 
-// Cockpit's default idle timeout is 15 minutes; refresh the session well before that.
-const SESSION_TTL_MS = 10 * 60 * 1000;
+// Cockpit drops a session about 15 seconds after login when no WebSocket is attached, however often
+// its channels are used. Renew it a little earlier; a 404 still triggers a new login.
+const SESSION_TTL_MS = 12 * 1000;
 
 const STATUS_SCRIPT =
   'systemctl show --no-pager --timestamp=unix -p Id,Description,LoadState,ActiveState,SubState,ActiveEnterTimestamp,MainPID "$0"';
@@ -25,13 +26,21 @@ const ACTION_SCRIPT = 'systemctl --no-ask-password --no-block "$0" "$1"; echo "e
 // Channel URLs carry the CSRF token in their path. httpProxy logs the path when a request fails,
 // so channel requests use the raw request helpers with the same TLS behaviour (self-signed
 // certificates accepted) and log only a sanitised message.
-const httpsAgent = new HttpsAgent({ keepAlive: true, rejectUnauthorized: false });
-const httpAgent = new HttpAgent({ keepAlive: true });
+//
+// No keep-alive: Cockpit closes the connection after a channel response without announcing it, so a
+// pooled socket may be reused while it is being closed and fail with "socket hang up".
+const httpsAgent = new HttpsAgent({ keepAlive: false, rejectUnauthorized: false });
+const httpAgent = new HttpAgent({ keepAlive: false });
+
+// Logins in progress by session key. Cockpit refuses more than 10 simultaneous logins, so widgets
+// that poll at the same time must share one.
+const pendingLogins = new Map();
 
 class CockpitError extends Error {
-  constructor(message, status = 502) {
+  constructor(message, { transient = false } = {}) {
     super(message);
-    this.status = status;
+    this.status = 502;
+    this.transient = transient; // network failure: safe to retry for read-only requests
   }
 }
 
@@ -45,6 +54,10 @@ function sessionKey(widget) {
 
 function apiUrl(widget, endpoint) {
   return formatApiCall(widgets[widget.type].api, { ...widget, endpoint });
+}
+
+function agentFor(url) {
+  return new URL(url).protocol === "https:" ? httpsAgent : httpAgent;
 }
 
 function cookieFromHeaders(responseHeaders) {
@@ -65,8 +78,10 @@ function bodyText(data) {
 
 async function login(widget) {
   const authorization = Buffer.from(`${widget.username}:${widget.password}`).toString("base64");
-  const [status, , data, responseHeaders] = await httpProxy(apiUrl(widget, "login"), {
+  const url = apiUrl(widget, "login");
+  const [status, , data, responseHeaders] = await httpProxy(url, {
     method: "GET",
+    agent: agentFor(url),
     headers: {
       Authorization: `Basic ${authorization}`,
       Accept: "application/json",
@@ -79,7 +94,8 @@ async function login(widget) {
 
   if (status !== 200) {
     let problem = `HTTP ${status}`;
-    if (data?.error?.message) {
+    const transient = Boolean(data?.error?.message);
+    if (transient) {
       problem = data.error.message; // httpProxy's network error object
     } else {
       try {
@@ -89,7 +105,7 @@ async function login(widget) {
       }
     }
     logger.error("Cockpit login failed for user '%s': %s", widget.username, problem);
-    throw new CockpitError(`Cockpit login failed: ${problem}`);
+    throw new CockpitError(`Cockpit login failed: ${problem}`, { transient });
   }
 
   let token;
@@ -113,46 +129,60 @@ async function spawn(widget, session, script, args) {
   const open = { payload: "stream", spawn: ["/bin/sh", "-c", script, ...args], err: "out" };
   const query = Buffer.from(JSON.stringify(open)).toString("base64");
   const url = new URL(apiUrl(widget, `channel/${session.token}?${query}`));
-  const isHttps = url.protocol === "https:";
-  const request = isHttps ? httpsRequest : httpRequest;
+  const request = url.protocol === "https:" ? httpsRequest : httpRequest;
 
   try {
     const [status, , data] = await request(url, {
       method: "GET",
-      agent: isHttps ? httpsAgent : httpAgent,
+      agent: agentFor(url),
       headers: { Cookie: session.cookie },
     });
     return [status, bodyText(data)];
   } catch (error) {
     const rawError = Array.isArray(error) ? error[1] : error;
     logger.error("Error calling Cockpit at %s//%s: %s", url.protocol, url.host, rawError?.message ?? "unknown error");
-    throw new CockpitError(`Cockpit unreachable: ${rawError?.message ?? "unknown error"}`);
+    throw new CockpitError(`Cockpit unreachable: ${rawError?.message ?? "unknown error"}`, { transient: true });
   }
 }
 
-// Run a script in the user's Cockpit session; on 404 (expired session) log in again and retry once.
-async function runInSession(widget, script, args) {
+// Return the cached session, or log in once for all the requests waiting for it.
+function getSession(widget) {
   const key = sessionKey(widget);
-  let session = cache.get(key);
-  const cached = Boolean(session);
-  if (!session) session = await login(widget);
+  const session = cache.get(key);
+  if (session) return session;
 
-  let [status, output] = await spawn(widget, session, script, args);
-  if (status === 404 && cached) {
-    logger.debug("Cockpit session expired, logging in again");
-    cache.del(key);
-    session = await login(widget);
-    [status, output] = await spawn(widget, session, script, args);
+  if (!pendingLogins.has(key)) {
+    pendingLogins.set(
+      key,
+      login(widget).finally(() => pendingLogins.delete(key)),
+    );
   }
+  return pendingLogins.get(key);
+}
 
-  if (status === 404) {
-    cache.del(key);
-    throw new CockpitError("Cockpit rejected the session");
+// Run a script in the user's Cockpit session, with one retry: after a 404 (session gone, the script
+// did not run) with a new session, or after a network failure when `retryNetworkErrors` is set. The
+// latter is only for read-only scripts, because an action may have run before the connection failed.
+async function runInSession(widget, script, args, { retryNetworkErrors = false } = {}) {
+  const key = sessionKey(widget);
+
+  for (let attempt = 0; ; attempt += 1) {
+    const canRetry = attempt === 0;
+    try {
+      const session = await getSession(widget);
+      const [status, output] = await spawn(widget, session, script, args);
+      if (status === 200) return output;
+      if (status !== 404) throw new CockpitError(`Cockpit channel error: HTTP ${status}`);
+
+      // Another request may have renewed the session already: only drop the one that failed.
+      if (cache.get(key) === session) cache.del(key);
+      if (!canRetry) throw new CockpitError("Cockpit rejected the session");
+      logger.debug("Cockpit session expired, logging in again");
+    } catch (error) {
+      if (!(canRetry && retryNetworkErrors && error.transient)) throw error;
+      logger.debug("Retrying after a network failure: %s", error.message);
+    }
   }
-  if (status !== 200) {
-    throw new CockpitError(`Cockpit channel error: HTTP ${status}`);
-  }
-  return output;
 }
 
 export function parseShowOutput(output) {
@@ -211,7 +241,7 @@ export default async function cockpitSystemdProxyHandler(req, res) {
 
   try {
     if (action === "status") {
-      const output = await runInSession(widget, STATUS_SCRIPT, [unit]);
+      const output = await runInSession(widget, STATUS_SCRIPT, [unit], { retryNetworkErrors: true });
       const values = parseShowOutput(output);
       if (!values.LoadState) {
         logger.error("Unexpected systemctl output for unit %s: %s", unit, output.trim());

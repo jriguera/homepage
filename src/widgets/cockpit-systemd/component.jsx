@@ -26,6 +26,15 @@ const ACTION_ICONS = {
   restart: FaRedoAlt,
 };
 
+// Restyle the shared Block for this widget only: label above the value, label in normal case, value
+// in bold at the same size. Reusing Block keeps `fields`, highlighting and custom CSS working.
+const BLOCK_CLASSES = classNames(
+  "w-full [&_.service-block]:flex-col-reverse",
+  "[&_.service-block-label]:normal-case [&_.service-block-label]:font-normal",
+  "[&_.service-block-label]:tracking-normal [&_.service-block-label]:text-[15px]",
+  "[&_.service-block-value]:font-bold [&_.service-block-value]:text-[15px]",
+);
+
 // Delay before the second status refresh: actions are queued (--no-block), the state follows shortly.
 const FOLLOW_UP_REFRESH_MS = 2000;
 
@@ -108,11 +117,13 @@ export default function Component({ service }) {
 
   return (
     <>
-      <Container service={service}>
-        <Block label="cockpit-systemd.status" value={statusValue} />
-        <Block label="cockpit-systemd.substate" value={subStateValue} />
-        <Block label="cockpit-systemd.since" value={sinceValue} />
-      </Container>
+      <div className={BLOCK_CLASSES}>
+        <Container service={service}>
+          <Block label="cockpit-systemd.status" value={statusValue} />
+          <Block label="cockpit-systemd.substate" value={subStateValue} />
+          <Block label="cockpit-systemd.since" value={sinceValue} />
+        </Container>
+      </div>
       {actions.length > 0 && (
         <div className="flex flex-col w-full px-1 pb-1">
           <div className="flex flex-row w-full gap-1">
@@ -128,7 +139,7 @@ export default function Component({ service }) {
                   onClick={() => runAction(action)}
                   title={t(`cockpit-systemd.${action}`)}
                   className={classNames(
-                    "flex-1 flex flex-row items-center justify-center gap-1 rounded-sm p-1 text-xs",
+                    "flex-1 flex flex-row items-center justify-center gap-1.5 rounded-sm p-1 text-sm",
                     "bg-theme-200/50 dark:bg-theme-900/20 text-theme-700 dark:text-theme-200",
                     disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-theme-300/50 dark:hover:bg-theme-700/50",
                   )}
