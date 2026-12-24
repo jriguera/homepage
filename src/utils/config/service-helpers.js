@@ -313,6 +313,11 @@ export function cleanServiceGroups(groups) {
           view,
           timezone,
 
+          // cockpit-systemd (never url, username or password)
+          actions,
+          confirm,
+          unit,
+
           // coinmarketcap
           currency,
           defaultinterval,
@@ -370,7 +375,7 @@ export function cleanServiceGroups(groups) {
           chartMin,
           chartMax,
 
-          // glances, customapi, iframe, prometheusmetric
+          // cockpit-systemd, glances, customapi, iframe, prometheusmetric
           refreshInterval,
 
           // hdhomerun
@@ -522,6 +527,13 @@ export function cleanServiceGroups(groups) {
 
         if (type === "beszel") {
           if (systemId) widget.systemId = systemId;
+        }
+
+        if (type === "cockpit-systemd") {
+          if (unit) widget.unit = unit;
+          if (actions !== undefined) widget.actions = actions;
+          if (confirm !== undefined) widget.confirm = confirm;
+          if (refreshInterval) widget.refreshInterval = refreshInterval;
         }
 
         if (type === "coinmarketcap") {
