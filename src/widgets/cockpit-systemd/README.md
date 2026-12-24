@@ -76,8 +76,10 @@ one.
 ## How it talks to Cockpit
 
 1. `GET {url}/cockpit/login` with `Authorization: Basic …` returns the
-   `cockpit=` session cookie and a `csrf-token`. The session is cached for
-   10 minutes per URL + user + password (Cockpit's idle timeout is 15).
+   `cockpit=` session cookie and a `csrf-token`. The session is shared per URL + user + password for 12 seconds:
+   Cockpit drops it about 15 seconds after login when no WebSocket is attached.
+   Widgets polling at the same time share one login, because Cockpit refuses
+   more than 10 at once.
 2. Commands run through Cockpit's external channel:
    `GET {url}/cockpit/channel/<csrf-token>?<base64 open command>` with
    `{"payload":"stream","spawn":["/bin/sh","-c",<script>,<args…>],"err":"out"}`.
@@ -88,10 +90,14 @@ one.
 4. Actions: `systemctl --no-ask-password --no-block <verb> <unit>; echo exit-status=$?`.
    The channel always answers 200, so the exit status is printed and parsed.
 5. A 404 from the channel means the session expired: log in again and retry
-   once.
+   once. A status request is also retried once after a network failure; an
+   action never is, since it may already have run.
 
 Implementation notes:
 
+- Connections are not kept alive. Cockpit closes them after a channel response
+  without announcing it, and reusing one at that moment fails with "socket hang
+  up".
 - The login request carries a dummy `Cookie` header. httpProxy otherwise adds
   cookies from its shared jar, and Cockpit prefers a valid session cookie over
   Basic auth, so a wrong password could silently reuse another widget's

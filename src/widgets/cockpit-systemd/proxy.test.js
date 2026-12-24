@@ -67,6 +67,8 @@ function makeReq(endpoint, method = "GET", extra = {}) {
 describe("widgets/cockpit-systemd/proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    httpProxy.mockReset();
+    httpsRequest.mockReset();
     cache.clear();
     getServiceWidget.mockResolvedValue({ ...WIDGET });
   });
@@ -90,6 +92,9 @@ describe("widgets/cockpit-systemd/proxy", () => {
     expect(channelUrl.pathname).toBe("/cockpit/channel/tok-1");
     expect(channelParams.headers.Cookie).toBe("cockpit=abc123");
     expect(channelParams.agent.options.rejectUnauthorized).toBe(false);
+    // pooled sockets race with Cockpit closing them ("socket hang up")
+    expect(channelParams.agent.keepAlive).toBe(false);
+    expect(loginParams.agent.keepAlive).toBe(false);
 
     const open = openCommand();
     expect(open.payload).toBe("stream");
@@ -175,7 +180,7 @@ describe("widgets/cockpit-systemd/proxy", () => {
   });
 
   it("returns 502 when Cockpit is unreachable", async () => {
-    httpProxy.mockResolvedValueOnce([500, "application/json", { error: { message: "connect ECONNREFUSED" } }, null]);
+    httpProxy.mockResolvedValue([500, "application/json", { error: { message: "connect ECONNREFUSED" } }, null]);
 
     const res = createMockRes();
     await cockpitSystemdProxyHandler(makeReq("status"), res);
@@ -225,6 +230,71 @@ describe("widgets/cockpit-systemd/proxy", () => {
     expect(res.statusCode).toBe(502);
     expect(httpProxy).toHaveBeenCalledTimes(2);
     expect(httpsRequest).toHaveBeenCalledTimes(3);
+  });
+
+  it("shares one login between widgets that poll at the same time", async () => {
+    httpProxy.mockResolvedValue(loginOk());
+    httpsRequest.mockImplementation(async () => channel(200, STATUS_OUTPUT));
+
+    const responses = Array.from({ length: 12 }, () => createMockRes());
+    await Promise.all(responses.map((res) => cockpitSystemdProxyHandler(makeReq("status"), res)));
+
+    expect(responses.every((res) => res.statusCode === 200)).toBe(true);
+    expect(httpProxy).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs in once when several widgets find the session expired", async () => {
+    httpProxy.mockResolvedValueOnce(loginOk("tok-1", "old")).mockResolvedValueOnce(loginOk("tok-2", "new"));
+    let expired = false;
+    httpsRequest.mockImplementation(async (url) =>
+      expired && url.pathname.endsWith("tok-1") ? channel(404, "") : channel(200, STATUS_OUTPUT),
+    );
+    await cockpitSystemdProxyHandler(makeReq("status"), createMockRes());
+    expired = true;
+
+    const responses = Array.from({ length: 4 }, () => createMockRes());
+    await Promise.all(responses.map((res) => cockpitSystemdProxyHandler(makeReq("status"), res)));
+
+    expect(responses.every((res) => res.statusCode === 200)).toBe(true);
+    expect(httpProxy).toHaveBeenCalledTimes(2);
+  });
+
+  it("can log in again after a failed login", async () => {
+    httpProxy.mockResolvedValueOnce([401, "application/json", Buffer.from("{}"), {}]).mockResolvedValueOnce(loginOk());
+    httpsRequest.mockResolvedValue(channel(200, STATUS_OUTPUT));
+
+    const res1 = createMockRes();
+    await cockpitSystemdProxyHandler(makeReq("status"), res1);
+    expect(res1.statusCode).toBe(502);
+    expect(httpProxy).toHaveBeenCalledTimes(1); // a rejected password is not retried
+
+    const res2 = createMockRes();
+    await cockpitSystemdProxyHandler(makeReq("status"), res2);
+    expect(res2.statusCode).toBe(200);
+  });
+
+  it("retries a status request once after a network failure", async () => {
+    httpProxy.mockResolvedValue(loginOk());
+    httpsRequest
+      .mockRejectedValueOnce([500, new Error("socket hang up")])
+      .mockResolvedValueOnce(channel(200, STATUS_OUTPUT));
+
+    const res = createMockRes();
+    await cockpitSystemdProxyHandler(makeReq("status"), res);
+
+    expect(res.statusCode).toBe(200);
+    expect(httpsRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it("never repeats an action after a network failure", async () => {
+    httpProxy.mockResolvedValue(loginOk());
+    httpsRequest.mockRejectedValue([500, new Error("socket hang up")]);
+
+    const res = createMockRes();
+    await cockpitSystemdProxyHandler(makeReq("restart", "POST"), res);
+
+    expect(res.statusCode).toBe(502);
+    expect(httpsRequest).toHaveBeenCalledTimes(1);
   });
 
   it("runs an action on the configured unit, ignoring a unit in the request", async () => {
@@ -312,7 +382,7 @@ describe("widgets/cockpit-systemd/proxy", () => {
 
   it("never logs the password, cookie or token", async () => {
     httpProxy.mockResolvedValueOnce(loginOk("tok-secret", "cookie-secret"));
-    httpsRequest.mockRejectedValueOnce([500, new Error("socket hang up")]);
+    httpsRequest.mockRejectedValue([500, new Error("socket hang up")]);
 
     const res = createMockRes();
     await cockpitSystemdProxyHandler(makeReq("status"), res);
