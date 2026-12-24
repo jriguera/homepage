@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 import Block from "components/services/widget/block";
 import Container from "components/services/widget/container";
 import { useTranslation } from "next-i18next/pages";
@@ -30,7 +29,7 @@ function generateStreamTitle(session, enableUser, showEpisodeNumber) {
   let stream_title = "";
   const { mediaType, mediaTitle, showTitle, seasonNumber, episodeNumber, username } = session;
 
-  if (mediaType === "episode" && showEpisodeNumber) {
+  if (mediaType === "episode" && showEpisodeNumber && seasonNumber != null && episodeNumber != null) {
     const season_str = `S${seasonNumber.toString().padStart(2, "0")}`;
     const episode_str = `E${episodeNumber.toString().padStart(2, "0")}`;
     stream_title = `${showTitle}: ${season_str} · ${episode_str} - ${mediaTitle}`;
@@ -233,7 +232,7 @@ export default function Component({ service }) {
     );
   }
 
-  const playing = activityData.data.sort((a, b) => a.progressMs - b.progressMs);
+  const playing = [...activityData.data].sort((a, b) => a.progressMs - b.progressMs);
   const { summary } = activityData;
 
   if (view === "summary") {

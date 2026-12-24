@@ -35,14 +35,18 @@ vi.mock("widgets/widgets", () => ({
     proxmox: { api: "{url}/api2/json/{endpoint}" },
     truenas: { api: "{url}/api/v2.0/{endpoint}" },
     ntfy: { api: "{url}/{endpoint}" },
+    romm: { api: "{url}/api/{endpoint}" },
+    whatsupdocker: { api: "{url}/{endpoint}" },
     proxmoxbackupserver: { api: "{url}/api2/json/{endpoint}" },
     checkmk: { api: "{url}/{endpoint}" },
     stocks: { api: "{url}/{endpoint}" },
     speedtest: { api: "{url}/{endpoint}" },
+    fileflows: { api: "{url}/{endpoint}" },
     tubearchivist: { api: "{url}/{endpoint}" },
     autobrr: { api: "{url}/{endpoint}" },
     jellystat: { api: "{url}/{endpoint}" },
     trilium: { api: "{url}/{endpoint}" },
+    gitea: { api: "{url}/api/v1/{endpoint}" },
     gitlab: { api: "{url}/{endpoint}" },
     azuredevops: { api: "{url}/{endpoint}" },
     glances: { api: "{url}/{endpoint}" },
@@ -133,6 +137,47 @@ describe("utils/proxy/handlers/credentialed", () => {
     expect(res.body).toEqual({ ok: true });
   });
 
+  it("uses Bearer auth for gitea widgets and keeps the key out of the URL", async () => {
+    getServiceWidget.mockResolvedValue({ type: "gitea", url: "http://example", key: "token" });
+    httpProxy.mockResolvedValue([200, "application/json", []]);
+
+    const req = { method: "GET", query: { group: "g", service: "s", endpoint: "notifications?limit=1", index: 0 } };
+    const res = createMockRes();
+
+    await credentialedProxyHandler(req, res);
+
+    const [url, params] = httpProxy.mock.calls[0];
+    expect(params.headers.Authorization).toBe("Bearer token");
+    expect(url.toString()).toBe("http://example/api/v1/notifications?limit=1");
+  });
+
+  it("passes response headers to the mapping function", async () => {
+    getServiceWidget.mockResolvedValue({ type: "gitea", url: "http://example", key: "token" });
+    httpProxy.mockResolvedValue([200, "application/json", [], { "x-total-count": "7" }]);
+
+    const req = { method: "GET", query: { group: "g", service: "s", endpoint: "notifications?limit=1", index: 0 } };
+    const res = createMockRes();
+
+    await credentialedProxyHandler(req, res, (data, headers) => ({ count: Number(headers["x-total-count"]) }));
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ count: 7 });
+  });
+
+  it("serves a JSON buffer as JSON even when upstream labels it HTML", async () => {
+    getServiceWidget.mockResolvedValue({ type: "gitea", url: "http://example", key: "token" });
+    const body = Buffer.from('{"message":"<script>alert(1)</script>"}');
+    httpProxy.mockResolvedValueOnce([200, "text/html", body]);
+
+    const req = { method: "GET", query: { group: "g", service: "s", endpoint: "notifications", index: 0 } };
+    const res = createMockRes();
+
+    await credentialedProxyHandler(req, res);
+
+    expect(res.headers["Content-Type"]).toBe("application/json");
+    expect(res.body).toEqual(body);
+  });
+
   it("uses NC-Token auth for nextcloud widgets when key is provided", async () => {
     getServiceWidget.mockResolvedValue({ type: "nextcloud", url: "http://example", key: "nc-token" });
     httpProxy.mockResolvedValue([200, "application/json", { ok: true }]);
@@ -186,6 +231,24 @@ describe("utils/proxy/handlers/credentialed", () => {
     expect(params.headers.Authorization).toBe("Bearer k");
   });
 
+  it.each([
+    ["Bearer", { key: "token" }, "Bearer token"],
+    ["Basic", { username: "u", password: "p" }, `Basic ${Buffer.from("u:p").toString("base64")}`],
+    ["no", {}, undefined],
+    ["Bearer over Basic", { key: "token", username: "u", password: "p" }, "Bearer token"],
+  ])("uses %s auth for whatsupdocker", async (_mode, credentials, authorization) => {
+    getServiceWidget.mockResolvedValue({ type: "whatsupdocker", url: "http://whatsupdocker", ...credentials });
+    httpProxy.mockResolvedValue([200, "application/json", []]);
+
+    const req = { method: "GET", query: { group: "g", service: "s", endpoint: "api/containers", index: 0 } };
+    const res = createMockRes();
+
+    await credentialedProxyHandler(req, res);
+
+    const [, params] = httpProxy.mock.calls.at(-1);
+    expect(params.headers.Authorization).toBe(authorization);
+  });
+
   it("uses Bearer auth for ntfy when key is provided", async () => {
     getServiceWidget.mockResolvedValue({ type: "ntfy", url: "http://ntfy", topic: "alerts", key: "tk_test" });
     httpProxy.mockResolvedValue([200, "application/json", { ok: true }]);
@@ -232,6 +295,26 @@ describe("utils/proxy/handlers/credentialed", () => {
   });
 
   it.each([
+    [{ type: "romm", url: "http://romm", key: "rmm_test" }, "Bearer rmm_test"],
+    [
+      { type: "romm", url: "http://romm", username: "u", password: "p" },
+      `Basic ${Buffer.from("u:p").toString("base64")}`,
+    ],
+    [{ type: "romm", url: "http://romm" }, undefined],
+  ])("sets the RomM Authorization header for %o", async (widget, authorization) => {
+    getServiceWidget.mockResolvedValue(widget);
+    httpProxy.mockResolvedValue([200, "application/json", { ok: true }]);
+
+    const req = { method: "GET", query: { group: "g", service: "s", endpoint: "stats", index: 0 } };
+    const res = createMockRes();
+
+    await credentialedProxyHandler(req, res);
+
+    const [, params] = httpProxy.mock.calls.at(-1);
+    expect(params.headers.Authorization).toBe(authorization);
+  });
+
+  it.each([
     [{ type: "paperlessngx", url: "http://x", key: "k" }, { Authorization: "Token k" }],
     [
       { type: "paperlessngx", url: "http://x", username: "u", password: "p" },
@@ -263,7 +346,7 @@ describe("utils/proxy/handlers/credentialed", () => {
     expect(res.body).toEqual({
       error: {
         message: "HTTP Error",
-        url: "http://x/api/statistics",
+        url: "x (see logs for details)",
         data: { detail: "Invalid token." },
       },
     });
@@ -309,6 +392,7 @@ describe("utils/proxy/handlers/credentialed", () => {
       [{ type: "trilium", url: "http://x", key: "k" }, { Authorization: "k" }],
       [{ type: "gitlab", url: "http://x", key: "k" }, { "PRIVATE-TOKEN": "k" }],
       [{ type: "speedtest", url: "http://x", key: "k" }, { Authorization: "Bearer k" }],
+      [{ type: "fileflows", url: "http://x", key: "k" }, { "X-Webhook-Token": "k" }],
       [
         { type: "azuredevops", url: "http://x", key: "k" },
         { Authorization: `Basic ${Buffer.from("$:k").toString("base64")}` },
@@ -414,7 +498,7 @@ describe("utils/proxy/handlers/credentialed", () => {
     expect(params.headers["X-Finnhub-Token"]).toBe("finnhub-token");
   });
 
-  it("sanitizes embedded query params when a downstream error contains a url", async () => {
+  it("replaces embedded error urls with the hostname when a downstream error contains a url", async () => {
     getServiceWidget.mockResolvedValue({ type: "linkwarden", url: "http://example", key: "token" });
     httpProxy.mockResolvedValue([500, "application/json", { error: { message: "oops", url: "http://bad" } }]);
 
@@ -424,7 +508,7 @@ describe("utils/proxy/handlers/credentialed", () => {
     await credentialedProxyHandler(req, res);
 
     expect(res.statusCode).toBe(500);
-    expect(res.body.error.url).toContain("apikey=***");
+    expect(res.body.error.url).toBe("example (see logs for details)");
   });
 
   it("ends the response for 204/304 statuses", async () => {
@@ -451,7 +535,7 @@ describe("utils/proxy/handlers/credentialed", () => {
 
     expect(res.statusCode).toBe(500);
     expect(res.body.error.message).toBe("Invalid data");
-    expect(res.body.error.url).toContain("http://example/api/v1/collections");
+    expect(res.body.error.url).toBe("example (see logs for details)");
   });
 
   it("applies the response mapping function when provided", async () => {

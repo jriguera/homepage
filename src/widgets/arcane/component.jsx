@@ -3,26 +3,29 @@ import Container from "components/services/widget/container";
 import { useTranslation } from "next-i18next/pages";
 
 import useWidgetAPI from "utils/proxy/use-widget-api";
+import withWidgetFields from "utils/widget-fields";
 
-const MAX_FIELDS = 4;
+const DEFAULT_FIELDS = ["running", "stopped", "total", "image_updates"];
 
-export default function Component({ service }) {
+export default function Component({ service: configuredService }) {
   const { t } = useTranslation();
+  const service = withWidgetFields(configuredService, DEFAULT_FIELDS);
   const { widget } = service;
 
-  if (!widget.fields) {
-    widget.fields = ["running", "stopped", "total", "image_updates"];
-  } else if (widget.fields.length > MAX_FIELDS) {
-    widget.fields = widget.fields.slice(0, MAX_FIELDS);
-  }
+  const envNotSet = widget.env == null || widget.env === "";
 
-  if (widget?.env == null || widget.env === "") {
+  const { version = 1 } = widget;
+  const containersEndpoint = version === 2 ? "containers_v2" : "containers";
+  const imagesEndpoint = version === 2 ? "images_v2" : "images";
+  const updatesEndpoint = version === 2 ? "updates_v2" : "updates";
+
+  const { data: containers, error: containersError } = useWidgetAPI(widget, envNotSet ? "" : containersEndpoint);
+  const { data: images, error: imagesError } = useWidgetAPI(widget, envNotSet ? "" : imagesEndpoint);
+  const { data: updates, error: updatesError } = useWidgetAPI(widget, envNotSet ? "" : updatesEndpoint);
+
+  if (envNotSet) {
     return <Container service={service} error={t("arcane.environment_required")} />;
   }
-
-  const { data: containers, error: containersError } = useWidgetAPI(widget, "containers");
-  const { data: images, error: imagesError } = useWidgetAPI(widget, "images");
-  const { data: updates, error: updatesError } = useWidgetAPI(widget, "updates");
 
   const error =
     containersError ?? imagesError ?? updatesError ?? containers?.detail ?? images?.detail ?? updates?.detail;

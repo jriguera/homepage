@@ -9,22 +9,47 @@ const logger = createLogger("amuleProxyHandler");
 const EC_TAG_STATS_DL_SPEED = "EC_TAG_STATS_DL_SPEED";
 const EC_TAG_STATS_UL_SPEED = "EC_TAG_STATS_UL_SPEED";
 
+const REQUEST_TIMEOUT_MS = 10000;
+
 // Helper to create and connect aMule client
 async function connectToAmule(widget) {
+  let aMule;
   try {
     // Parse server to get host and port (format: "hostname:port" or "ip:port")
     const serverParts = widget.server.split(":");
     const host = serverParts[0];
     const port = serverParts.length > 1 ? parseInt(serverParts[1], 10) : 4712; // Default aMule EC port is 4712
 
-    // amule-ec-node handles EC auth hashing and UTF-8 filename decoding internally
-    const aMule = new AmuleClient(host, port, widget.password);
+    // amule-ec-node handles the EC handshake (SRP or legacy challenge) and channel encryption.
+    // A fresh client is created per request and closed afterwards, so never auto-reconnect.
+    const options = {
+      autoReconnect: false,
+      requestTimeout: REQUEST_TIMEOUT_MS,
+    };
+    // "require" (library default), "prefer" (needed for aMule < 3.1) or "off"
+    if (widget.encryption) {
+      options.encryption = widget.encryption;
+    }
+    // Pre-SRP authentication (aMule < 3.3) is refused for non-loopback hosts unless allowed
+    if (widget.legacyAuth) {
+      options.allowLegacyAuth = [host];
+    }
+
+    aMule = new AmuleClient(host, port, widget.password, options);
 
     // Connect and authenticate to aMule
     await aMule.connect();
     return aMule;
   } catch (error) {
     logger.error("Failed to connect to aMule: %s", error);
+    // close() also releases a socket left open by a failed handshake
+    if (aMule) {
+      try {
+        aMule.close();
+      } catch (closeError) {
+        logger.debug("Error closing aMule connection: %s", closeError);
+      }
+    }
     throw error;
   }
 }

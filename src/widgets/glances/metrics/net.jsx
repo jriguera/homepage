@@ -1,9 +1,11 @@
 import { useTranslation } from "next-i18next/pages";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import Block from "../components/block";
 import Container from "../components/container";
+
+import useDataPoints from "./use-data-points";
 
 import { parseVersionForUrl } from "utils/proxy/api-helpers";
 import useWidgetAPI from "utils/proxy/use-widget-api";
@@ -13,45 +15,47 @@ const ChartDual = dynamic(() => import("../components/chart_dual"), { ssr: false
 const defaultPointsLimit = 15;
 const defaultInterval = (isChart) => (isChart ? 1000 : 5000);
 
+// Glances 5 already reports per-second rates
+const perSecond = (item, key, widgetVersion) => (widgetVersion === 5 ? item[key] : item[key] / item.time_since_update);
+
 export default function Component({ service }) {
   const { t } = useTranslation();
   const { widget } = service;
   const { chart, metric } = widget;
   const { refreshInterval = defaultInterval(chart), pointsLimit = defaultPointsLimit, version = 3 } = widget;
-  const apiVersion = parseVersionForUrl(version, 3);
+  const widgetVersion = parseVersionForUrl(version, 3);
 
-  const rxKey = apiVersion === 3 ? "rx" : "bytes_recv";
-  const txKey = apiVersion === 3 ? "tx" : "bytes_sent";
+  const rxKey = widgetVersion === 3 ? "rx" : "bytes_recv";
+  const txKey = widgetVersion === 3 ? "tx" : "bytes_sent";
 
   const [, interfaceName] = metric.split(":");
 
-  const [dataPoints, setDataPoints] = useState(new Array(pointsLimit).fill({ value: 0 }, 0, pointsLimit));
+  const [dataPoints, addDataPoint] = useDataPoints(pointsLimit, { a: 0, b: 0 });
 
-  const { data, error } = useWidgetAPI(widget, `${apiVersion}/network`, {
-    refreshInterval: Math.max(defaultInterval(chart), refreshInterval),
-  });
+  const handleData = useCallback(
+    (newData) => {
+      if (!newData?.error) {
+        const interfaceData = newData.find((item) => item.interface_name === interfaceName);
 
-  useEffect(() => {
-    if (data && !data.error) {
-      const interfaceData = data.find((item) => item[item.key] === interfaceName);
-
-      if (interfaceData) {
-        setDataPoints((prevDataPoints) => {
-          const newDataPoints = [
-            ...prevDataPoints,
-            {
-              a: (interfaceData[rxKey] * 8) / interfaceData.time_since_update,
-              b: (interfaceData[txKey] * 8) / interfaceData.time_since_update,
-            },
-          ];
-          if (newDataPoints.length > pointsLimit) {
-            newDataPoints.shift();
-          }
-          return newDataPoints;
-        });
+        if (interfaceData) {
+          addDataPoint({
+            a: perSecond(interfaceData, rxKey, widgetVersion) * 8,
+            b: perSecond(interfaceData, txKey, widgetVersion) * 8,
+          });
+        }
       }
-    }
-  }, [data, interfaceName, pointsLimit, rxKey, txKey]);
+    },
+    [addDataPoint, interfaceName, rxKey, txKey, widgetVersion],
+  );
+
+  const { data, error } = useWidgetAPI(
+    widget,
+    `${widgetVersion}/network`,
+    {
+      refreshInterval: Math.max(defaultInterval(chart), refreshInterval),
+    },
+    { onSuccess: handleData },
+  );
 
   if (error || (data && data.error)) {
     const finalError = error || data.error;
@@ -66,7 +70,7 @@ export default function Component({ service }) {
     );
   }
 
-  const interfaceData = data.find((item) => item[item.key] === interfaceName);
+  const interfaceData = data.find((item) => item.interface_name === interfaceName);
 
   if (!interfaceData) {
     return (
@@ -80,6 +84,8 @@ export default function Component({ service }) {
     <Container chart={chart}>
       {chart && (
         <ChartDual
+          chartMin={widget.chartMin}
+          chartMax={widget.chartMax}
           dataPoints={dataPoints}
           label={[t("docker.rx"), t("docker.tx")]}
           formatter={(value) =>
@@ -98,7 +104,7 @@ export default function Component({ service }) {
 
         <div className="text-xs opacity-75">
           {t("common.bitrate", {
-            value: (interfaceData[rxKey] * 8) / interfaceData.time_since_update,
+            value: perSecond(interfaceData, rxKey, widgetVersion) * 8,
             maximumFractionDigits: 0,
           })}{" "}
           {t("docker.rx")}
@@ -116,7 +122,7 @@ export default function Component({ service }) {
       <Block position="bottom-3 right-3">
         <div className="text-xs opacity-75">
           {t("common.bitrate", {
-            value: (interfaceData[txKey] * 8) / interfaceData.time_since_update,
+            value: perSecond(interfaceData, txKey, widgetVersion) * 8,
             maximumFractionDigits: 0,
           })}{" "}
           {t("docker.tx")}

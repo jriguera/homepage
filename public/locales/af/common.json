@@ -20,6 +20,18 @@
         "minutes": "m",
         "seconds": "s"
     },
+    "auth": {
+        "signout": "Teken uit",
+        "loginRequired": "Aanteken Vereis",
+        "loginDescription": "Meld aan om jou kontroleskerm te sien.",
+        "signIn": "Teken In",
+        "password": "Wagwoord",
+        "loginVia": "Meld aan via {{provider}}",
+        "redirecting": "Herlei na {{provider}}",
+        "invalidPassword": "Ongeldige wagwoord. Probeer asseblief weer.",
+        "authenticationError": "Stawingsfout",
+        "authenticationErrorDescription": "Stawing is gedeaktiveer of verkeerd gekonfigureer."
+    },
     "widget": {
         "missing_type": "Ontbrekende legstuk-tipe: {{type}}",
         "api_error": "API Fout",
@@ -36,7 +48,9 @@
         "wait": "Wag asseblief"
     },
     "search": {
-        "placeholder": "Soek…"
+        "placeholder": "Soek…",
+        "provider": "Soekenjin: {{name}}",
+        "select_provider": "Kies soekenjin"
     },
     "resources": {
         "cpu": "SVE",
@@ -71,6 +85,15 @@
         "degraded": "Gedegradeer",
         "no_data": "Geen bergingsdata beskikbaar nie"
     },
+    "duplicati": {
+        "jobs": "Take",
+        "stored": "Gestoor",
+        "lastBackup": "Laaste Lopie",
+        "nextRun": "Volgende Lopie",
+        "running": "Lopend",
+        "warnings": "Waarskuwings",
+        "errors": "Foute"
+    },
     "docker": {
         "rx": "RX",
         "tx": "TX",
@@ -85,7 +108,12 @@
         "unhealthy": "Ongesond",
         "not_found": "Nie Gevind Nie",
         "exited": "Verlaat",
-        "partial": "Gedeeltelik"
+        "partial": "Gedeeltelik",
+        "created": "Geskep",
+        "paused": "Onderbreek",
+        "restarting": "Herlaai",
+        "removing": "Verwydering",
+        "dead": "Dood"
     },
     "ping": {
         "error": "Fout",
@@ -120,7 +148,8 @@
         "movies": "Movies",
         "series": "Reekse",
         "episodes": "Episode",
-        "songs": "Liedjies"
+        "songs": "Liedjies",
+        "albums": "Albums"
     },
     "esphome": {
         "offline": "Vanlyn af",
@@ -234,7 +263,18 @@
         "download": "Aflaai",
         "upload": "Laai Op",
         "leech": "Seier",
-        "seed": "Vul"
+        "seed": "Vul",
+        "complete": "Voltooi"
+    },
+    "qui": {
+        "leech": "Seier",
+        "download": "Aflaai",
+        "seed": "Vul",
+        "upload": "Oplaai",
+        "total": "Totaal",
+        "errored": "Gefout",
+        "ratio": "Verhouding",
+        "freeSpace": "Beskikbaar"
     },
     "qnap": {
         "cpuUsage": "SVE Gebruik",
@@ -328,7 +368,10 @@
     "portainer": {
         "running": "Lopend",
         "stopped": "Gestop",
-        "total": "Totaal"
+        "total": "Totaal",
+        "applications": "Toepassings",
+        "services": "Dienste",
+        "namespaces": "Naamruimte"
     },
     "suwayomi": {
         "download": "Afgelaai",
@@ -449,7 +492,8 @@
         "version": "Weergawe",
         "status": "Status",
         "up": "Aanlyn",
-        "down": "Vanlyn af"
+        "down": "Vanlyn af",
+        "latency": "Latensie"
     },
     "miniflux": {
         "read": "Gelees",
@@ -458,13 +502,19 @@
     "authentik": {
         "users": "Gebruikers",
         "loginsLast24H": "Aantekenings (24h)",
-        "failedLoginsLast24H": "Mislukte Aantekenings (24h)"
+        "failedLoginsLast24H": "Mislukte Aantekenings (24h)",
+        "authorizationsLast24H": "Magtigings (24h)"
     },
     "proxmox": {
         "mem": "GEH",
         "cpu": "SVE",
         "lxc": "LXC",
         "vms": "VMe"
+    },
+    "pulse": {
+        "nodes": "Nodusse",
+        "vms": "VMe",
+        "lxcs": "LXCs"
     },
     "glances": {
         "cpu": "SVE",
@@ -754,7 +804,8 @@
         "queue": "Tou",
         "processing": "Verwerking",
         "processed": "Verwerk",
-        "time": "Tyd"
+        "time": "Tyd",
+        "failed": "Misluk"
     },
     "firefly": {
         "networth": "Netto Waarde",
@@ -830,6 +881,14 @@
     "booklore": {
         "libraries": "Biblioteke",
         "books": "Boeke",
+        "reading": "Lees",
+        "finished": "Klaar"
+    },
+    "bookorbit": {
+        "books": "Boeke",
+        "authors": "Skrywers",
+        "series": "Reekse",
+        "storage": "Berging",
         "reading": "Lees",
         "finished": "Klaar"
     },
@@ -932,22 +991,38 @@
         "mails": "E-posse",
         "storage": "Stoor plek"
     },
+    "maintainerr": {
+        "itemsHandled": "Items Gehanteer",
+        "episodesHandled": "Episodes Gehanteer",
+        "moviesHandled": "Films Gehanteer",
+        "showsHandled": "Skoue Gehanteer",
+        "seasonsHandled": "Seisoene Gehanteer",
+        "reclaimable": "Herwinbaar",
+        "movieReclaimable": "Film Herwinbaar",
+        "showReclaimable": "Skou Herwinbaar",
+        "totalCapacity": "Totale Kapasitieit"
+    },
+    "netbird": {
+        "online": "Aanlyn Portuurgroeplede",
+        "users": "Gebruikers",
+        "login_expired": "Aanmelding Het Verval"
+    },
     "netdata": {
         "warnings": "Waarskuwings",
         "criticals": "Kritici"
     },
     "ntfy": {
-        "title": "Title",
-        "priority": "Priority",
-        "lastReceived": "Last Received",
-        "message": "Message",
-        "tags": "Tags",
-        "none": "None",
+        "title": "Titel",
+        "priority": "Prioriteit",
+        "lastReceived": "Laas Ontvang",
+        "message": "Boodskap",
+        "tags": "Merkers",
+        "none": "Geen",
         "min": "Min",
-        "low": "Low",
-        "default": "Default",
-        "high": "High",
-        "urgent": "Urgent"
+        "low": "Laag",
+        "default": "Standaard",
+        "high": "Hoog",
+        "urgent": "Dringend"
     },
     "plantit": {
         "events": "Gebeure",
@@ -1070,7 +1145,15 @@
         "cpu": "SVE",
         "memory": "GEH",
         "disk": "Skyf",
-        "network": "NET"
+        "network": "NET",
+        "temp": "Tydelik",
+        "load": "Las",
+        "gpu": "GPU",
+        "uptime": "Optyd",
+        "services": "Dienste",
+        "updates": "Opdaterings",
+        "battery": "Battery",
+        "agent": "Agent"
     },
     "argocd": {
         "apps": "Programme",
@@ -1210,5 +1293,19 @@
         "burned": "Verbrand",
         "remaining": "Oorblywende",
         "steps": "Stappe"
+    },
+    "syncthing": {
+        "connected": "Gekoppel",
+        "synced": "Gesinkroniseer",
+        "errors": "Foute",
+        "storage": "Berging"
+    },
+    "sportarr": {
+        "wanted": "Gesoek",
+        "queued": "In ry",
+        "leagues": "Ligas"
+    },
+    "feed": {
+        "noItems": "Geen items"
     }
 }

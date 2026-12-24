@@ -10,6 +10,7 @@ version-resolver:
       - 'breaking-change'
   minor:
     labels:
+      - 'minor'
       - 'enhancement'
       - 'feature'
   patch:
@@ -26,7 +27,7 @@ categories:
     labels:
       - 'major'
       - 'breaking-change'
-  - title: '🚀 Features'
+  - title: '🚀 Features / Enhancements'
     labels:
       - 'enhancement'
       - 'feature'

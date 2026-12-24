@@ -2,6 +2,8 @@ import { getSettings } from "../../../utils/config/config";
 import createLogger from "../../../utils/logger";
 import { httpProxy } from "../../../utils/proxy/http";
 
+import { withAuth } from "utils/auth";
+
 const logger = createLogger("longhorn");
 
 function parseLonghornData(data) {
@@ -47,7 +49,7 @@ function parseLonghornData(data) {
   return nodes;
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   const settings = getSettings();
   const longhornSettings = settings?.providers?.longhorn || {};
   const { url, username, password } = longhornSettings;
@@ -67,7 +69,7 @@ export default async function handler(req, res) {
   }
   const params = { method: "GET", headers };
 
-  const [status, contentType, data] = await httpProxy(apiUrl, params);
+  const [status, , data] = await httpProxy(apiUrl, params);
 
   if (status === 401) {
     logger.error("Authorization failure getting data from Longhorn API. Data: %s", data);
@@ -77,11 +79,12 @@ export default async function handler(req, res) {
     logger.error("HTTP %d getting data from Longhorn API. Data: %s", status, data);
   }
 
-  if (contentType) res.setHeader("Content-Type", contentType);
-
   const nodes = parseLonghornData(data);
 
+  res.setHeader("Content-Type", "application/json");
   return res.status(200).json({
     nodes,
   });
 }
+
+export default withAuth(handler);

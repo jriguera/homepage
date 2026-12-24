@@ -1,3 +1,4 @@
+import { withAuth } from "utils/auth";
 import getServiceWidget from "utils/config/service-helpers";
 import createLogger from "utils/logger";
 import { formatApiCall } from "utils/proxy/api-helpers";
@@ -7,7 +8,44 @@ import widgets from "widgets/widgets";
 
 const logger = createLogger("servicesProxy");
 
-export default async function handler(req, res) {
+function getSafeSegments(rawSegments, allowedSegments) {
+  if (typeof rawSegments !== "string" || !Array.isArray(allowedSegments)) return null;
+
+  let segments;
+  try {
+    segments = JSON.parse(rawSegments);
+  } catch {
+    return null;
+  }
+
+  if (!segments || typeof segments !== "object" || Array.isArray(segments)) return null;
+
+  const keys = Object.keys(segments);
+  if (keys.length !== allowedSegments.length || !keys.every((key) => allowedSegments.includes(key))) return null;
+
+  const safeSegments = {};
+  for (const key of allowedSegments) {
+    const value = segments[key];
+    if (
+      typeof value !== "string" ||
+      value.length === 0 ||
+      value.includes("%") ||
+      value.includes("/") ||
+      value.includes("\\") ||
+      value.includes("..")
+    ) {
+      return null;
+    }
+    safeSegments[key] = encodeURIComponent(value);
+  }
+
+  return safeSegments;
+}
+
+async function handler(req, res) {
+  res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+
   try {
     const { service, group, index } = req.query;
     const serviceWidget = await getServiceWidget(group, service, index);
@@ -29,6 +67,8 @@ export default async function handler(req, res) {
     if (serviceProxyHandler instanceof Function) {
       // quick return for no endpoint services, calendar is an exception
       if (!req.query.endpoint || serviceProxyHandler === calendarProxyHandler) {
+        req.method = "GET";
+        req.body = undefined;
         return await serviceProxyHandler(req, res);
       }
 
@@ -52,22 +92,15 @@ export default async function handler(req, res) {
         }
 
         req.method = mapping?.method || "GET";
-        if (mapping?.body) req.body = mapping?.body;
+        req.body = mapping?.body;
         req.query.endpoint = endpoint;
 
-        if (req.query.segments) {
-          const segments = JSON.parse(req.query.segments);
-          let validSegments = true;
-          Object.keys(segments).forEach((key) => {
-            if (!mapping.segments.includes(key)) {
-              logger.debug("Unsupported segment: %s", key);
-              validSegments = false;
-            } else if (segments[key].includes("/") || segments[key].includes("\\") || segments[key].includes("..")) {
-              logger.debug("Unsupported segment value: %s", segments[key]);
-              validSegments = false;
-            }
-          });
-          if (!validSegments) return res.status(403).json({ error: "Unsupported segment" });
+        if (mapping.segments || req.query.segments) {
+          const segments = getSafeSegments(req.query.segments, mapping.segments);
+          if (!segments) {
+            logger.debug("Unsupported segments");
+            return res.status(403).json({ error: "Unsupported segment" });
+          }
           req.query.endpoint = formatApiCall(endpoint, segments);
         }
 
@@ -98,6 +131,8 @@ export default async function handler(req, res) {
 
       if (widget.allowedEndpoints instanceof RegExp) {
         if (widget.allowedEndpoints.test(req.query.endpoint)) {
+          req.method = "GET";
+          req.body = undefined;
           return await serviceProxyHandler(req, res);
         }
       }
@@ -113,3 +148,5 @@ export default async function handler(req, res) {
     return res.status(500).send({ error: "Unexpected error" });
   }
 }
+
+export default withAuth(handler);

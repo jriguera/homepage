@@ -14,11 +14,23 @@
         "date": "{{value, date}}",
         "relativeDate": "{{value, relativeDate}}",
         "duration": "{{value, duration}}",
-        "months": "me",
+        "months": "mes",
         "days": "d",
         "hours": "h",
         "minutes": "m",
         "seconds": "s"
+    },
+    "auth": {
+        "signout": "Cerrar sesión",
+        "loginRequired": "Se requiere inicio de sesión",
+        "loginDescription": "Inicia sesión para ver tu panel de control.",
+        "signIn": "Registrarse",
+        "password": "Contraseña",
+        "loginVia": "Iniciar sesión vía {{provider}}",
+        "redirecting": "Redirigiendo a {{provider}}",
+        "invalidPassword": "Contraseña incorrecta. Inténtelo de nuevo.",
+        "authenticationError": "Error de autenticación",
+        "authenticationErrorDescription": "La autenticación está deshabilitada o mal configurada."
     },
     "widget": {
         "missing_type": "Falta el tipo de widget: {{type}}",
@@ -36,7 +48,9 @@
         "wait": "Espera, por favor"
     },
     "search": {
-        "placeholder": "Buscar…"
+        "placeholder": "Buscar…",
+        "provider": "Motor de búsqueda: {{name}}",
+        "select_provider": "Seleccionar motores de búsqueda"
     },
     "resources": {
         "cpu": "CPU",
@@ -67,9 +81,18 @@
         "empty_data": "Se desconoce el estado del subsistema"
     },
     "unifi_drive": {
-        "healthy": "Healthy",
-        "degraded": "Degraded",
-        "no_data": "No storage data available"
+        "healthy": "Saludable",
+        "degraded": "Degradado",
+        "no_data": "Datos de almacenamiento no disponibles"
+    },
+    "duplicati": {
+        "jobs": "Tareas",
+        "stored": "Guardado",
+        "lastBackup": "Última Ejecución",
+        "nextRun": "Siguiente Ejecución",
+        "running": "Activo",
+        "warnings": "Advertencias",
+        "errors": "Errores"
     },
     "docker": {
         "rx": "Recibido",
@@ -85,7 +108,12 @@
         "unhealthy": "No saludable",
         "not_found": "No encontrado",
         "exited": "Terminado",
-        "partial": "Parcial"
+        "partial": "Parcial",
+        "created": "Creado",
+        "paused": "Pausado",
+        "restarting": "Reiniciando",
+        "removing": "Eliminando",
+        "dead": "Muerto"
     },
     "ping": {
         "error": "Error",
@@ -120,7 +148,8 @@
         "movies": "Películas",
         "series": "Series",
         "episodes": "Episodios",
-        "songs": "Canciones"
+        "songs": "Canciones",
+        "albums": "Álbumes"
     },
     "esphome": {
         "offline": "Fuera de línea",
@@ -190,11 +219,11 @@
         "plex_connection_error": "Comprueba la conexión a Plex"
     },
     "tracearr": {
-        "no_active": "No Active Streams",
+        "no_active": "No hay Streams activos",
         "streams": "Streams",
-        "transcodes": "Transcodes",
-        "directplay": "Direct Play",
-        "bitrate": "Bitrate"
+        "transcodes": "Transcodificaciones",
+        "directplay": "Reproducción Directa",
+        "bitrate": "Tasa de Bits"
     },
     "omada": {
         "connectedAp": "AP conectados",
@@ -234,7 +263,18 @@
         "download": "Descarga",
         "upload": "Subida",
         "leech": "Descargando",
-        "seed": "Semillas"
+        "seed": "Semillas",
+        "complete": "Complete"
+    },
+    "qui": {
+        "leech": "Sanguijuela",
+        "download": "Descargar",
+        "seed": "Semilla",
+        "upload": "Subir",
+        "total": "Total",
+        "errored": "Con error",
+        "ratio": "Ratio",
+        "freeSpace": "Libre"
     },
     "qnap": {
         "cpuUsage": "Uso de la CPU",
@@ -295,12 +335,12 @@
         "available": "Disponible"
     },
     "seerr": {
-        "pending": "Pending",
-        "approved": "Approved",
-        "available": "Available",
-        "completed": "Completed",
-        "processing": "Processing",
-        "issues": "Open Issues"
+        "pending": "Pendiente",
+        "approved": "Aprobado",
+        "available": "Disponible",
+        "completed": "Completado",
+        "processing": "Procesando",
+        "issues": "Incidencias abiertas"
     },
     "netalertx": {
         "total": "Total",
@@ -328,7 +368,10 @@
     "portainer": {
         "running": "En ejecución",
         "stopped": "Detenido",
-        "total": "Total"
+        "total": "Total",
+        "applications": "Aplicaciones",
+        "services": "Servicios",
+        "namespaces": "Espacios de nombres"
     },
     "suwayomi": {
         "download": "Descargado",
@@ -344,16 +387,16 @@
         "address": "Dirección",
         "expires": "Caduca en",
         "never": "Nunca",
-        "user": "User",
+        "user": "Usuario",
         "hostname": "Hostname",
-        "name": "Name",
-        "client_version": "Client Version",
+        "name": "Nombre",
+        "client_version": "Versión del cliente",
         "os": "OS",
-        "created": "Created",
-        "authorized": "Authorized",
-        "is_external": "Is External",
-        "update_available": "Update Available",
-        "tags": "Tags",
+        "created": "Creado",
+        "authorized": "Autorizado",
+        "is_external": "Es Externo",
+        "update_available": "Actualización disponible",
+        "tags": "Etiquetas",
         "last_seen": "Visto por última vez",
         "now": "Ahora",
         "years": "{{number}}a",
@@ -363,7 +406,7 @@
         "minutes": "{{number}}m",
         "seconds": "{{number}}s",
         "ago": "Hace {{value}}",
-        "true": "Yes",
+        "true": "Si",
         "false": "No"
     },
     "technitium": {
@@ -449,7 +492,8 @@
         "version": "Versión",
         "status": "Estado",
         "up": "En línea",
-        "down": "Fuera de línea"
+        "down": "Fuera de línea",
+        "latency": "Latency"
     },
     "miniflux": {
         "read": "Leer",
@@ -458,13 +502,19 @@
     "authentik": {
         "users": "Usuarios",
         "loginsLast24H": "Inicios de sesión (24h)",
-        "failedLoginsLast24H": "Inicios de sesión fallidos (24h)"
+        "failedLoginsLast24H": "Inicios de sesión fallidos (24h)",
+        "authorizationsLast24H": "Autenticaciones (24 h)"
     },
     "proxmox": {
         "mem": "MEM",
         "cpu": "CPU",
         "lxc": "LXC",
         "vms": "Máquinas Virtuales"
+    },
+    "pulse": {
+        "nodes": "Nodos",
+        "vms": "VMs",
+        "lxcs": "LXCs"
     },
     "glances": {
         "cpu": "CPU",
@@ -754,7 +804,8 @@
         "queue": "Cola",
         "processing": "Procesando",
         "processed": "Procesado",
-        "time": "Tiempo"
+        "time": "Tiempo",
+        "failed": "Fallido"
     },
     "firefly": {
         "networth": "Patrimonio neto",
@@ -830,6 +881,14 @@
     "booklore": {
         "libraries": "Librerías",
         "books": "Libros",
+        "reading": "Lectura",
+        "finished": "Finalizado"
+    },
+    "bookorbit": {
+        "books": "Libros",
+        "authors": "Autores",
+        "series": "Series",
+        "storage": "Almacenamiento",
         "reading": "Lectura",
         "finished": "Finalizado"
     },
@@ -932,22 +991,38 @@
         "mails": "Correos",
         "storage": "Almacenamiento"
     },
+    "maintainerr": {
+        "itemsHandled": "Elementos procesados",
+        "episodesHandled": "Episodios procesados",
+        "moviesHandled": "Películas procesadas",
+        "showsHandled": "Series procesadas",
+        "seasonsHandled": "Temporadas procesadas",
+        "reclaimable": "Recuperable",
+        "movieReclaimable": "Película recuperable",
+        "showReclaimable": "Series recuperables",
+        "totalCapacity": "Capacidad total"
+    },
+    "netbird": {
+        "online": "Dispositivos conectados",
+        "users": "Usuarios",
+        "login_expired": "La sesión ha caducado"
+    },
     "netdata": {
         "warnings": "Advertencias",
         "criticals": "Críticos"
     },
     "ntfy": {
-        "title": "Title",
-        "priority": "Priority",
-        "lastReceived": "Last Received",
-        "message": "Message",
-        "tags": "Tags",
-        "none": "None",
-        "min": "Min",
-        "low": "Low",
-        "default": "Default",
-        "high": "High",
-        "urgent": "Urgent"
+        "title": "Título",
+        "priority": "Prioridad",
+        "lastReceived": "Ultimo recibido",
+        "message": "Mensaje",
+        "tags": "Etiquetas",
+        "none": "Nada",
+        "min": "Mín",
+        "low": "Bajo",
+        "default": "Predeterminado",
+        "high": "Alto",
+        "urgent": "Urgente"
     },
     "plantit": {
         "events": "Eventos",
@@ -1070,7 +1145,15 @@
         "cpu": "CPU",
         "memory": "MEM",
         "disk": "Disco",
-        "network": "RED"
+        "network": "RED",
+        "temp": "Temperatura",
+        "load": "Carga",
+        "gpu": "GPU",
+        "uptime": "Tiempo activo",
+        "services": "Servicios",
+        "updates": "Actualizaciones",
+        "battery": "Batería",
+        "agent": "Agente"
     },
     "argocd": {
         "apps": "Apps",
@@ -1185,11 +1268,11 @@
         "artists": "Artistas"
     },
     "arcane": {
-        "containers": "Containers",
-        "images": "Images",
-        "image_updates": "Image Updates",
-        "images_unused": "Unused",
-        "environment_required": "Environment ID Required"
+        "containers": "Contenedores",
+        "images": "Imágenes",
+        "image_updates": "Actualizaciones de imágenes",
+        "images_unused": "Sin usar",
+        "environment_required": "ID de entorno requerido"
     },
     "dockhand": {
         "running": "Activo",
@@ -1206,9 +1289,23 @@
         "environment_not_found": "Entorno no encontrado"
     },
     "sparkyfitness": {
-        "eaten": "Eaten",
-        "burned": "Burned",
-        "remaining": "Remaining",
-        "steps": "Steps"
+        "eaten": "Consumido",
+        "burned": "Grabado",
+        "remaining": "Restante",
+        "steps": "Pasos"
+    },
+    "syncthing": {
+        "connected": "Conectado",
+        "synced": "Sincronizado",
+        "errors": "Errores",
+        "storage": "Almacenamiento"
+    },
+    "sportarr": {
+        "wanted": "Buscado",
+        "queued": "En cola",
+        "leagues": "Ligas"
+    },
+    "feed": {
+        "noItems": "No hay elementos"
     }
 }

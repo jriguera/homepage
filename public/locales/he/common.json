@@ -20,6 +20,18 @@
         "minutes": "דקות",
         "seconds": "שניות"
     },
+    "auth": {
+        "signout": "התנתק",
+        "loginRequired": "Login Required",
+        "loginDescription": "Login to view your dashboard.",
+        "signIn": "Sign in",
+        "password": "Password",
+        "loginVia": "Login via {{provider}}",
+        "redirecting": "Redirecting to {{provider}}",
+        "invalidPassword": "Invalid password. Please try again.",
+        "authenticationError": "Authentication error",
+        "authenticationErrorDescription": "Auth is disabled or misconfigured."
+    },
     "widget": {
         "missing_type": "סוג ווידג'ט חסר: {{type}}",
         "api_error": "שגיאת API",
@@ -36,7 +48,9 @@
         "wait": "המתן בבקשה"
     },
     "search": {
-        "placeholder": "חיפוש…"
+        "placeholder": "חיפוש…",
+        "provider": "מנוע חיפוש: {{name}}",
+        "select_provider": "בחר מנוע חיפוש"
     },
     "resources": {
         "cpu": "מעבד",
@@ -67,9 +81,18 @@
         "empty_data": "מצב תת-מערכת לא ידוע"
     },
     "unifi_drive": {
-        "healthy": "Healthy",
-        "degraded": "Degraded",
-        "no_data": "No storage data available"
+        "healthy": "בריא",
+        "degraded": "ירוד",
+        "no_data": "אין אחסון זמין"
+    },
+    "duplicati": {
+        "jobs": "משימות",
+        "stored": "שמור",
+        "lastBackup": "Last Run",
+        "nextRun": "Next Run",
+        "running": "Running",
+        "warnings": "הזהרות",
+        "errors": "שגיאות"
     },
     "docker": {
         "rx": "RX",
@@ -85,7 +108,12 @@
         "unhealthy": "לא בריא",
         "not_found": "לא נמצא",
         "exited": "יצא",
-        "partial": "חלקי"
+        "partial": "חלקי",
+        "created": "Created",
+        "paused": "Paused",
+        "restarting": "Restarting",
+        "removing": "Removing",
+        "dead": "Dead"
     },
     "ping": {
         "error": "שגיאה",
@@ -113,14 +141,15 @@
         "songs": "שירים"
     },
     "jellyfin": {
-        "playing": "Playing",
+        "playing": "מנגן",
         "transcoding": "Transcoding",
         "bitrate": "Bitrate",
-        "no_active": "No Active Streams",
-        "movies": "Movies",
-        "series": "Series",
-        "episodes": "Episodes",
-        "songs": "Songs"
+        "no_active": "אין מדיה פעילה",
+        "movies": "סרטים",
+        "series": "סדרות",
+        "episodes": "פרקים",
+        "songs": "שירים",
+        "albums": "אלבומים"
     },
     "esphome": {
         "offline": "מכובה",
@@ -234,7 +263,18 @@
         "download": "הורדה",
         "upload": "העלאה",
         "leech": "עלוקה",
-        "seed": "זורע"
+        "seed": "זורע",
+        "complete": "Complete"
+    },
+    "qui": {
+        "leech": "Leech",
+        "download": "Download",
+        "seed": "Seed",
+        "upload": "Upload",
+        "total": "Total",
+        "errored": "Errored",
+        "ratio": "Ratio",
+        "freeSpace": "Free"
     },
     "qnap": {
         "cpuUsage": "שימוש במעבד",
@@ -295,11 +335,11 @@
         "available": "זמין"
     },
     "seerr": {
-        "pending": "Pending",
-        "approved": "Approved",
-        "available": "Available",
-        "completed": "Completed",
-        "processing": "Processing",
+        "pending": "ממתין",
+        "approved": "מאושר",
+        "available": "זמין",
+        "completed": "הסתיים",
+        "processing": "מעבד",
         "issues": "Open Issues"
     },
     "netalertx": {
@@ -328,7 +368,10 @@
     "portainer": {
         "running": "רץ",
         "stopped": "נעצר",
-        "total": "סה\"כ"
+        "total": "סה\"כ",
+        "applications": "Applications",
+        "services": "Services",
+        "namespaces": "Namespaces"
     },
     "suwayomi": {
         "download": "ירד",
@@ -344,16 +387,16 @@
         "address": "כתובת",
         "expires": "תאריך תפוגה",
         "never": "אף פעם",
-        "user": "User",
+        "user": "משתמש",
         "hostname": "Hostname",
-        "name": "Name",
+        "name": "שם",
         "client_version": "Client Version",
-        "os": "OS",
-        "created": "Created",
-        "authorized": "Authorized",
-        "is_external": "Is External",
-        "update_available": "Update Available",
-        "tags": "Tags",
+        "os": "מערכת הפעלה",
+        "created": "יוצר",
+        "authorized": "מורשה",
+        "is_external": "האם חיצוני",
+        "update_available": "עדכון זמין",
+        "tags": "תגיות",
         "last_seen": "נראה לאחרונה",
         "now": "כעת",
         "years": "{{number}}y",
@@ -363,8 +406,8 @@
         "minutes": "{{number}}m",
         "seconds": "{{number}}s",
         "ago": "{{value}} Ago",
-        "true": "Yes",
-        "false": "No"
+        "true": "כן",
+        "false": "לא"
     },
     "technitium": {
         "totalQueries": "שאילתות",
@@ -449,7 +492,8 @@
         "version": "גרסה",
         "status": "סטטוס",
         "up": "מקוון",
-        "down": "לא מקוון"
+        "down": "לא מקוון",
+        "latency": "Latency"
     },
     "miniflux": {
         "read": "נקרא",
@@ -458,13 +502,19 @@
     "authentik": {
         "users": "משתמשים",
         "loginsLast24H": "כניסות (24h)",
-        "failedLoginsLast24H": "כניסות שנכשלו (24h)"
+        "failedLoginsLast24H": "כניסות שנכשלו (24h)",
+        "authorizationsLast24H": "Auths (24h)"
     },
     "proxmox": {
         "mem": "זיכרון",
         "cpu": "ניצול מעבד",
         "lxc": "LXC",
         "vms": "VMs"
+    },
+    "pulse": {
+        "nodes": "Nodes",
+        "vms": "מכונות וירטואליות",
+        "lxcs": "LXCs"
     },
     "glances": {
         "cpu": "ניצול מעבד",
@@ -563,7 +613,7 @@
         "up": "למעלה",
         "pending": "ממתין",
         "down": "למטה",
-        "ok": "Ok"
+        "ok": "אוקיי"
     },
     "healthchecks": {
         "new": "חדש",
@@ -632,9 +682,9 @@
     },
     "pangolin": {
         "orgs": "Orgs",
-        "sites": "Sites",
-        "resources": "Resources",
-        "targets": "Targets",
+        "sites": "אתרים",
+        "resources": "משאבים",
+        "targets": "מטרות",
         "traffic": "Traffic",
         "in": "In",
         "out": "Out"
@@ -736,7 +786,7 @@
         "volumeAvailable": "זמין"
     },
     "dispatcharr": {
-        "channels": "Channels",
+        "channels": "ערוצים",
         "streams": "Streams"
     },
     "mylar": {
@@ -754,7 +804,8 @@
         "queue": "תור",
         "processing": "בעיבוד",
         "processed": "עובדו",
-        "time": "זמן"
+        "time": "זמן",
+        "failed": "Failed"
     },
     "firefly": {
         "networth": "שווי נקי",
@@ -830,6 +881,14 @@
     "booklore": {
         "libraries": "Libraries",
         "books": "Books",
+        "reading": "Reading",
+        "finished": "Finished"
+    },
+    "bookorbit": {
+        "books": "Books",
+        "authors": "Authors",
+        "series": "Series",
+        "storage": "Storage",
         "reading": "Reading",
         "finished": "Finished"
     },
@@ -931,6 +990,22 @@
         "mailboxes": "תיבות דואר",
         "mails": "מיילים",
         "storage": "אחסון"
+    },
+    "maintainerr": {
+        "itemsHandled": "Items Handled",
+        "episodesHandled": "Episodes Handled",
+        "moviesHandled": "Movies Handled",
+        "showsHandled": "Shows Handled",
+        "seasonsHandled": "Seasons Handled",
+        "reclaimable": "Reclaimable",
+        "movieReclaimable": "Movie Reclaimable",
+        "showReclaimable": "Show Reclaimable",
+        "totalCapacity": "Total Capacity"
+    },
+    "netbird": {
+        "online": "Online Peers",
+        "users": "Users",
+        "login_expired": "Login Expired"
     },
     "netdata": {
         "warnings": "התראות",
@@ -1070,7 +1145,15 @@
         "cpu": "מעבד",
         "memory": "זיכרון",
         "disk": "דיסק",
-        "network": "NET"
+        "network": "NET",
+        "temp": "Temp",
+        "load": "Load",
+        "gpu": "GPU",
+        "uptime": "Uptime",
+        "services": "Services",
+        "updates": "Updates",
+        "battery": "Battery",
+        "agent": "Agent"
     },
     "argocd": {
         "apps": "אפליקציות",
@@ -1150,9 +1233,9 @@
         "nextRenewingSubscription": "תשלום הבא"
     },
     "unraid": {
-        "STARTED": "Started",
-        "STOPPED": "Stopped",
-        "NEW_ARRAY": "New Array",
+        "STARTED": "התחיל",
+        "STOPPED": "נעצר",
+        "NEW_ARRAY": "מערך חדש",
         "RECON_DISK": "Reconstructing Disk",
         "DISABLE_DISK": "Disk Disabled",
         "SWAP_DSBL": "Swap Disable",
@@ -1164,31 +1247,31 @@
         "notifications": "Notifications",
         "status": "Status",
         "cpu": "CPU",
-        "memoryUsed": "Memory Used",
-        "memoryAvailable": "Memory Available",
+        "memoryUsed": "זיכרון בשימוש",
+        "memoryAvailable": "זיכרון זמין",
         "arrayUsed": "Array Used",
         "arrayFree": "Array Free",
         "poolUsed": "{{pool}} Used",
         "poolFree": "{{pool}} Free"
     },
     "backrest": {
-        "num_plans": "Plans",
-        "num_success_30": "Successes",
-        "num_failure_30": "Failures",
+        "num_plans": "תוכניות",
+        "num_success_30": "הצלחות",
+        "num_failure_30": "כשלונות",
         "num_success_latest": "Succeeding",
         "num_failure_latest": "Failing",
         "bytes_added_30": "Bytes Added"
     },
     "yourspotify": {
-        "songs": "Songs",
-        "time": "Time",
-        "artists": "Artists"
+        "songs": "שירים",
+        "time": "זמן",
+        "artists": "אומנים"
     },
     "arcane": {
         "containers": "Containers",
         "images": "Images",
         "image_updates": "Image Updates",
-        "images_unused": "Unused",
+        "images_unused": "לא בשימוש",
         "environment_required": "Environment ID Required"
     },
     "dockhand": {
@@ -1198,7 +1281,7 @@
         "memory": "Memory",
         "images": "Images",
         "volumes": "Volumes",
-        "events_today": "Events Today",
+        "events_today": "אירועים היום",
         "pending_updates": "Pending Updates",
         "stacks": "Stacks",
         "paused": "Paused",
@@ -1206,9 +1289,23 @@
         "environment_not_found": "Environment Not Found"
     },
     "sparkyfitness": {
-        "eaten": "Eaten",
-        "burned": "Burned",
-        "remaining": "Remaining",
-        "steps": "Steps"
+        "eaten": "נאכלו",
+        "burned": "נשרפו",
+        "remaining": "נותרו",
+        "steps": "צעדים"
+    },
+    "syncthing": {
+        "connected": "Connected",
+        "synced": "מסונכרן",
+        "errors": "שגיאות",
+        "storage": "אחסון"
+    },
+    "sportarr": {
+        "wanted": "Wanted",
+        "queued": "Queued",
+        "leagues": "Leagues"
+    },
+    "feed": {
+        "noItems": "No items"
     }
 }

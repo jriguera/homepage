@@ -23,11 +23,11 @@ export default function Component({ service }) {
   const { t } = useTranslation();
   const { widget } = service;
   const { chart, refreshInterval = defaultInterval, version = 3 } = widget;
-  const apiVersion = parseVersionForUrl(version, 3);
+  const widgetVersion = parseVersionForUrl(version, 3);
 
-  const memoryInfoKey = apiVersion === 3 ? 0 : "rss";
+  const memoryInfoKey = widgetVersion === 3 ? 0 : "rss";
 
-  const { data, error } = useWidgetAPI(service.widget, `${apiVersion}/processlist`, {
+  const { data, error } = useWidgetAPI(service.widget, `${widgetVersion}/processlist`, {
     refreshInterval: Math.max(defaultInterval, refreshInterval),
   });
 
@@ -43,7 +43,7 @@ export default function Component({ service }) {
     );
   }
 
-  data.splice(chart ? 5 : 1);
+  const visibleData = data.slice(0, chart ? 5 : 1);
   let headerYPosition = "top-4";
   let listYPosition = "bottom-4";
   if (chart) {
@@ -63,7 +63,7 @@ export default function Component({ service }) {
 
       <Block position={`${listYPosition} right-3 left-3`}>
         <div className="pointer-events-none text-theme-900 dark:text-theme-200">
-          {data.map((item) => (
+          {visibleData.map((item) => (
             <div key={item.pid} className="text-[0.75rem] h-[0.8rem]">
               <div className="flex items-center">
                 <div className="w-3 h-3 mr-1.5 opacity-50">{statusMap[item.status]}</div>
