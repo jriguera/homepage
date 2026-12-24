@@ -746,6 +746,22 @@
         "origin_ip": "Origin IP",
         "status": "Status"
     },
+    "cockpit-systemd": {
+        "status": "Status",
+        "substate": "Substate",
+        "since": "Since",
+        "start": "Start",
+        "stop": "Stop",
+        "restart": "Restart",
+        "active": "Active",
+        "inactive": "Inactive",
+        "failed": "Failed",
+        "activating": "Activating",
+        "deactivating": "Deactivating",
+        "reloading": "Reloading",
+        "not_found": "Unit not found",
+        "confirm": "{{action}} {{unit}}?"
+    },
     "pfsense": {
         "load": "Load Avg",
         "memory": "Mem Usage",

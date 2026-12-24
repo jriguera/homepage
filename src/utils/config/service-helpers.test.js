@@ -562,6 +562,51 @@ describe("utils/config/service-helpers", () => {
     expect(feedWidget).not.toHaveProperty("images");
   });
 
+  it("cleanServiceGroups passes cockpit-systemd display options and never its credentials", async () => {
+    const mod = await import("./service-helpers");
+    const { cleanServiceGroups } = mod;
+
+    const rawGroups = [
+      {
+        name: "Media",
+        services: [
+          {
+            name: "Sonarr",
+            widgets: [
+              { type: "sonarr", url: "http://127.0.0.1:8989", key: "k" },
+              {
+                type: "cockpit-systemd",
+                url: "https://127.0.0.1:9090",
+                username: "svcadmin",
+                password: "secret",
+                unit: "p2p-podman-sonarr.service",
+                actions: ["restart"],
+                confirm: "[]",
+                refreshInterval: 5000,
+              },
+            ],
+          },
+        ],
+        groups: [],
+      },
+    ];
+
+    const cockpitWidget = cleanServiceGroups(rawGroups)[0].services[0].widgets[1];
+    expect(cockpitWidget).toEqual(
+      expect.objectContaining({
+        type: "cockpit-systemd",
+        unit: "p2p-podman-sonarr.service",
+        actions: ["restart"],
+        confirm: "[]",
+        refreshInterval: 5000,
+        index: 1,
+      }),
+    );
+    expect(cockpitWidget).not.toHaveProperty("url");
+    expect(cockpitWidget).not.toHaveProperty("username");
+    expect(cockpitWidget).not.toHaveProperty("password");
+  });
+
   it("findGroupByName deep-searches and annotates parent", async () => {
     const mod = await import("./service-helpers");
     const { findGroupByName } = mod;
